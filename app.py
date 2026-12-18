@@ -17,7 +17,7 @@ h1,h2,h3 {letter-spacing: -0.035em}
 def reset():
     for key in list(st.session_state):
         if key.startswith("filter_"):
-            del st.session_state[key]
+            st.session_state[key] = []
 
 
 def badge(level):

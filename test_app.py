@@ -31,3 +31,24 @@ def test_navigation():
     app.slider[0].set_value(9).run()
     assert not app.exception and len(app.get("plotly_chart")) == 2
     assert len(app.dataframe[0].value) == 3
+
+
+def test_reset_filters():
+    app = AppTest.from_file("app.py", default_timeout=20).run()
+    app.slider[0].set_value(9).run()
+    values = ["Технологии", "Информатика", 1, "Очная", "ИН-10", "Низкий", 0]
+    for field, value in zip(app.multiselect, values, strict=True):
+        field.select(value)
+    app.run()
+    assert all(field.value for field in app.multiselect)
+    assert 0 < len(app.dataframe[0].value) < 100
+
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.slider[0].value == 9
+    assert len(app.dataframe[0].value) == 100
+    assert len(app.multiselect) == 7
+    for field in app.multiselect:
+        assert field.value == []
+        # Очистка на сервере должна также обновить уже отрисованный виджет.
+        assert field.proto.set_value and not field.proto.raw_values
